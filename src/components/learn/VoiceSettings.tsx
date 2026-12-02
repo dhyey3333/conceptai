@@ -36,26 +36,26 @@ export function VoiceSettings({ ttsAvailable, sttAvailable }: { ttsAvailable: bo
         onClick={() => setOpen((v) => !v)}
         title="Voice & lesson settings"
         aria-label="Voice and lesson settings"
-        className="grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-white/[0.07] hover:text-fg"
+        className="grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-fg/[0.07] hover:text-fg"
       >
         <Settings2 size={17} />
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-50 w-80 animate-fade-in space-y-4 rounded-2xl border border-line-strong bg-surface-2 p-4 shadow-2xl">
+        <div className="absolute right-0 top-11 z-50 w-80 animate-fade-in space-y-4 rounded-xl border border-line-strong bg-surface-2 p-4 shadow-2xl">
           <div>
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-subtle">Teacher&apos;s voice</div>
+            <div className="mb-2 text-[12px] font-medium text-subtle">Teacher&apos;s voice</div>
             <div className="flex gap-1.5">
               <button
                 disabled={!ttsAvailable}
                 onClick={() => updateSettings({ voiceEngine: "ai" })}
-                className={`flex-1 rounded-lg border px-2 py-1.5 text-[13px] ${useAi ? "border-accent/60 bg-accent/15" : "border-line-strong text-muted"} disabled:opacity-40`}
+                className={`flex-1 rounded-lg border px-2 py-1.5 text-[13px] ${useAi ? "border-fg bg-surface font-medium shadow-[inset_0_0_0_1px_var(--color-fg)]" : "border-line-strong text-muted"} disabled:opacity-40`}
                 title={ttsAvailable ? "A natural voice made on the server (offline, or a cloud voice if one is set up)" : "Turns on by itself once the offline voice is downloaded"}
               >
                 AI voice
               </button>
               <button
                 onClick={() => updateSettings({ voiceEngine: "browser" })}
-                className={`flex-1 rounded-lg border px-2 py-1.5 text-[13px] ${!useAi ? "border-accent/60 bg-accent/15" : "border-line-strong text-muted"}`}
+                className={`flex-1 rounded-lg border px-2 py-1.5 text-[13px] ${!useAi ? "border-fg bg-surface font-medium shadow-[inset_0_0_0_1px_var(--color-fg)]" : "border-line-strong text-muted"}`}
               >
                 Browser voice
               </button>

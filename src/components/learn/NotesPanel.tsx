@@ -29,10 +29,10 @@ export function NotesPanel({ s, session, canAsk }: { s: SessionState; session: L
   if (!noteId) {
     return (
       <div className="flex flex-col items-center px-4 py-10 text-center">
-        <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-accent-2/15 text-accent-2">
-          <NotebookPen size={22} />
+        <div className="mb-3 grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface-2 text-accent">
+          <NotebookPen size={20} />
         </div>
-        <div className="font-semibold">Exam-ready notes</div>
+        <div className="font-medium">Exam-ready notes</div>
         <p className="mt-1 max-w-xs text-[13px] text-muted">
           Definitions, formulas, derivations, diagrams, worked examples, and model answers for 2, 5, 10 and 15 marks.
         </p>
@@ -73,11 +73,11 @@ export function NotesPanel({ s, session, canAsk }: { s: SessionState; session: L
             "Notes ready"
           )}
         </div>
-        <Link href={`/notes/${noteId}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] text-accent-strong hover:bg-white/5">
+        <Link href={`/notes/${noteId}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] text-accent-strong hover:bg-fg/5">
           Open editor <ExternalLink size={12} />
         </Link>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto rounded-xl bg-[#fbfaf7] px-4 py-4 shadow-inner">
+      <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-line bg-[#fbfaf7] px-4 py-4">
         {content ? (
           <MarkdownView content={content} streaming={status === "generating"} className="text-[13.5px]" />
         ) : (

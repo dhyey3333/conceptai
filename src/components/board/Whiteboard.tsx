@@ -173,9 +173,9 @@ export function Whiteboard({
   const rows = useMemo(() => entries.map((e) => ({ ...e, half: !compact && isHalf(e.item) })), [entries, compact]);
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-line board-surface">
+    <div className="on-board relative flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-black/20 board-surface shadow-[0_1px_2px_rgb(11_12_14/0.1),0_18px_40px_-28px_rgb(11_12_14/0.6)]">
       {/* toolbar strip: tools on the left, page navigation on the right */}
-      <div className="no-print relative z-20 flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-surface/70 px-2 py-1.5 backdrop-blur">
+      <div className="no-print relative z-20 flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-surface/80 px-2 py-1.5 backdrop-blur">
       <div className="flex flex-wrap items-center gap-0.5">
         <ToolBtn label="Select & ask (V)" active={tool === "select"} onClick={() => setTool("select")}>
           <MousePointer2 size={16} />
@@ -196,7 +196,7 @@ export function Whiteboard({
                 key={c}
                 aria-label={`Pen colour ${c}`}
                 onClick={() => setColor(c)}
-                className={cn("h-5 w-5 rounded-full border-2 transition", color === c ? "border-white scale-110" : "border-transparent")}
+                className={cn("h-5 w-5 rounded-full border-2 transition", color === c ? "border-fg scale-110" : "border-transparent")}
                 style={{ background: c }}
               />
             ))}
@@ -322,7 +322,7 @@ function ToolBtn({
       onClick={onClick}
       className={cn(
         "grid h-8 w-8 place-items-center rounded-lg transition",
-        active ? "bg-accent/25 text-accent-strong" : "text-muted hover:bg-white/5 hover:text-fg",
+        active ? "bg-accent/25 text-accent-strong" : "text-muted hover:bg-fg/5 hover:text-fg",
         disabled && "pointer-events-none opacity-35",
       )}
     >

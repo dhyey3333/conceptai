@@ -64,13 +64,13 @@ export function ChatPanel({
           m.role === "user" ? (
             <div key={m.id} className="ml-8 animate-fade-in">
               {m.about && <div className="mb-1 truncate text-right text-[11px] text-subtle">about: {m.about}</div>}
-              <div className="rounded-2xl rounded-br-md bg-accent/20 px-3.5 py-2.5 text-[14px] text-fg">{m.text}</div>
+              <div className="rounded-xl rounded-br-md bg-surface-3 px-3.5 py-2.5 text-[14px] text-fg">{m.text}</div>
             </div>
           ) : (
             <div key={m.id} className="mr-4 animate-fade-in">
               <div
                 className={cn(
-                  "rounded-2xl rounded-bl-md border px-3.5 py-2.5 text-[14px] leading-relaxed",
+                  "rounded-xl rounded-bl-md border px-3.5 py-2.5 text-[14px] leading-relaxed",
                   m.error ? "border-danger/30 bg-danger/10 text-fg" : "border-line bg-surface-2 text-fg/95",
                 )}
               >
@@ -113,7 +113,7 @@ export function ChatPanel({
                 key={q}
                 disabled={!canAsk || s.asking}
                 onClick={() => send(q)}
-                className="rounded-full border border-line-strong px-2.5 py-1 text-[12px] text-muted transition hover:border-white/25 hover:text-fg disabled:opacity-40"
+                className="rounded-full border border-line-strong px-2.5 py-1 text-[12px] text-muted transition hover:border-fg/25 hover:text-fg disabled:opacity-40"
               >
                 {q}
               </button>
@@ -121,7 +121,7 @@ export function ChatPanel({
           </div>
         )}
         {about && (
-          <div className="flex items-center gap-2 rounded-lg border border-accent/40 bg-accent/10 px-2.5 py-1.5 text-[12px]">
+          <div className="flex items-center gap-2 rounded-lg border border-line-strong bg-surface-2 px-2.5 py-1.5 text-[12px]">
             <span className="shrink-0 text-accent-strong">Asking about:</span>
             <span className="truncate text-fg/90">{about.summary}</span>
             <button aria-label="Clear selection" onClick={clearAbout} className="ml-auto text-muted hover:text-fg">
@@ -129,7 +129,7 @@ export function ChatPanel({
             </button>
           </div>
         )}
-        <div className="flex items-end gap-2 rounded-2xl border border-line-strong bg-surface-2 p-1.5 focus-within:border-accent/50">
+        <div className="flex items-end gap-2 rounded-xl border border-line-strong bg-surface-2 p-1.5 focus-within:border-fg/30">
           <textarea
             ref={inputRef}
             value={text}
@@ -150,7 +150,7 @@ export function ChatPanel({
             onClick={onMic}
             title="Ask by voice (M)"
             aria-label="Ask by voice"
-            className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl transition", s.mic === "listening" ? "bg-danger text-white" : "text-muted hover:bg-white/10 hover:text-fg")}
+            className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl transition", s.mic === "listening" ? "bg-danger text-white" : "text-muted hover:bg-fg/10 hover:text-fg")}
           >
             <Mic size={17} />
           </button>
@@ -158,7 +158,7 @@ export function ChatPanel({
             onClick={() => send()}
             disabled={(!text.trim() && !about) || s.asking || !canAsk}
             aria-label="Send question"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-white transition hover:brightness-110 disabled:opacity-35"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-white transition hover:bg-accent-strong disabled:opacity-35"
           >
             {s.asking ? <Spinner size={15} className="text-white" /> : <ArrowUp size={17} />}
           </button>

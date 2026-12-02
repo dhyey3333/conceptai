@@ -57,15 +57,15 @@ export function SourceUpload({
   return (
     <div className="flex flex-wrap items-center gap-2">
       {sources.map((s, i) => (
-        <span key={s.name + i} className="inline-flex max-w-full items-center gap-2 rounded-lg border border-accent-2/30 bg-accent-2/10 px-2.5 py-1 text-[12px] text-fg">
-          <FileText size={13} className="shrink-0 text-accent-2" />
+        <span key={s.name + i} className="inline-flex h-8 max-w-full items-center gap-2 rounded-lg border border-line-strong bg-surface px-2.5 text-[12px] text-fg">
+          <FileText size={13} className="shrink-0 text-accent" />
           <span className="truncate">{s.name}</span>
           <span className="shrink-0 text-muted">
             {s.pages ? `${s.pages} pages · ` : ""}
             {Math.round(s.chars / 1000)}k chars{s.truncated ? " (trimmed)" : ""}
             {s.ocr ? ` · ${s.ocr} scanned page${s.ocr === 1 ? "" : "s"} read by OCR` : ""}
           </span>
-          <button aria-label={`Remove ${s.name}`} onClick={() => onChange(sources.filter((_, j) => j !== i))} className="text-muted hover:text-fg">
+          <button aria-label={`Remove ${s.name}`} onClick={() => onChange(sources.filter((_, j) => j !== i))} className="grid h-6 w-6 place-items-center rounded text-muted hover:bg-fg/[0.06] hover:text-fg">
             <X size={13} />
           </button>
         </span>
@@ -75,7 +75,7 @@ export function SourceUpload({
           type="button"
           onClick={() => input.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-line-strong px-2.5 py-1 text-[12px] text-muted transition hover:border-white/30 hover:text-fg"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13px] text-muted transition hover:bg-fg/[0.06] hover:text-fg"
         >
           {busy ? <Spinner size={13} /> : <Paperclip size={13} />}
           {busy ? "Reading file…" : label}

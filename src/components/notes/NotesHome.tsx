@@ -12,7 +12,7 @@ import { streamNdjson } from "@/lib/api";
 import type { Source as WebSource } from "@/lib/lesson/types";
 import { onStoreChange, store } from "@/lib/store";
 import { cn, timeAgo } from "@/lib/utils";
-import { Button, Chip, Spinner } from "@/components/ui";
+import { Button, Chip, Segmented, Spinner } from "@/components/ui";
 import { SourceUpload, type Source } from "@/components/SourceUpload";
 
 const MARKS = [2, 5, 10, 15];
@@ -107,48 +107,44 @@ export function NotesHome() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">Exam notes</h1>
-        <p className="mt-1 text-[14px] text-muted">
-          Comprehensive, exam-ready notes for any topic, or for your own syllabus, PDFs and lecture slides.
+    <div className="mx-auto w-full max-w-[1120px] px-5 pb-20 pt-10 sm:px-10 sm:pt-14">
+      <div className="mb-8 max-w-[720px]">
+        <h1 className="text-[32px] font-medium leading-[1.06] tracking-[-0.035em] sm:text-[40px]">Exam notes</h1>
+        <p className="mt-3 text-[16px] leading-relaxed text-muted">
+          Notes for any topic, or for your own syllabus, PDFs and lecture slides: definitions, derivations, worked examples and 2 to
+          15-mark answers.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
         {/* generator */}
-        <section className="h-fit rounded-2xl border border-line-strong bg-surface p-5">
-          <div className="mb-4 flex items-center gap-2 font-semibold">
-            <NotebookPen size={18} className="text-accent-2" /> Generate new notes
-          </div>
+        <section className="h-fit rounded-xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(11_12_14/0.05),0_16px_40px_-28px_rgb(11_12_14/0.35)] sm:p-6">
+          <h2 className="mb-5 flex items-center gap-2 text-[17px] font-medium tracking-[-0.01em]">
+            <NotebookPen size={18} className="text-accent" /> New notes
+          </h2>
           {status && !llm && (
-            <div className="mb-4 flex gap-2 rounded-xl border border-warn/30 bg-warn/10 p-3 text-[13px]">
+            <div className="mb-4 flex gap-2 rounded-lg border border-warn/30 bg-warn/[0.07] p-3 text-[13px]">
               <TriangleAlert size={16} className="mt-0.5 shrink-0 text-warn" />
               Notes are written by the AI. Configure <code className="mx-1">LLM_PROVIDER</code> and <code className="mx-1">LLM_API_KEY</code> in{" "}
               <code className="mx-1">.env.local</code> to enable this.
             </div>
           )}
-          <label className="mb-1.5 block text-[12px] font-medium uppercase tracking-wider text-subtle">Topic</label>
+          <label htmlFor="notes-topic" className="mb-1.5 block text-[13px] text-muted">Topic</label>
           <input
+            id="notes-topic"
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && void generate()}
             maxLength={300}
             placeholder="e.g. Thermodynamics: first law, or leave empty to use your syllabus"
-            className="h-11 w-full rounded-xl border border-line-strong bg-surface-2 px-3 text-[15px] text-fg placeholder:text-subtle focus:border-accent/60 focus:outline-none"
+            className="h-11 w-full rounded-lg border border-line-strong bg-surface px-3 text-[15px] text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
           />
           <div className="mt-4">
-            <div className="mb-1.5 text-[12px] font-medium uppercase tracking-wider text-subtle">Level</div>
-            <div className="flex flex-wrap gap-2">
-              {LEVELS.map((l) => (
-                <Chip key={l.value} active={level === l.value} onClick={() => setLevel(l.value)} title={l.hint}>
-                  {l.label}
-                </Chip>
-              ))}
-            </div>
+            <div className="mb-1.5 text-[13px] text-muted">Level</div>
+            <Segmented label="Level" value={level} onChange={setLevel} items={LEVELS.map((l) => ({ value: l.value, label: l.label, title: l.hint }))} />
           </div>
           <div className="mt-4">
-            <div className="mb-1.5 text-[12px] font-medium uppercase tracking-wider text-subtle">Answer types</div>
+            <div className="mb-1.5 text-[13px] text-muted">Answer types</div>
             <div className="flex flex-wrap gap-2">
               {MARKS.map((m) => (
                 <Chip key={m} active={marks.includes(m)} onClick={() => setMarks((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]))}>
@@ -159,24 +155,21 @@ export function NotesHome() {
           </div>
           {researchMode !== "off" && (
             <div className="mt-4">
-              <div className="mb-1.5 text-[12px] font-medium uppercase tracking-wider text-subtle">
-                Research {researchMode === "web" ? "on the web" : "on Wikipedia"} first
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Chip active={researchPref === "auto"} onClick={() => setResearchPref("auto")} title="For College and Advanced levels">
-                  Auto
-                </Chip>
-                <Chip active={researchPref === "on"} onClick={() => setResearchPref("on")}>
-                  Always
-                </Chip>
-                <Chip active={researchPref === "off"} onClick={() => setResearchPref("off")}>
-                  Off
-                </Chip>
-              </div>
+              <div className="mb-1.5 text-[13px] text-muted">Research {researchMode === "web" ? "on the web" : "on Wikipedia"} first</div>
+              <Segmented
+                label="Research first"
+                value={researchPref}
+                onChange={setResearchPref}
+                items={[
+                  { value: "auto", label: "Auto", title: "For College and Advanced levels" },
+                  { value: "on", label: "Always" },
+                  { value: "off", label: "Off" },
+                ]}
+              />
             </div>
           )}
           <div className="mt-4">
-            <div className="mb-1.5 text-[12px] font-medium uppercase tracking-wider text-subtle">Syllabus, PDFs, slides (optional)</div>
+            <div className="mb-1.5 text-[13px] text-muted">Syllabus, PDFs, slides (optional)</div>
             <SourceUpload sources={sources} onChange={setSources} multiple label="Upload PDF / PPTX / DOCX / TXT" />
             <p className="mt-1.5 text-[12px] text-subtle">Notes will follow your syllabus: every unit it lists, in its order and terminology.</p>
           </div>
@@ -195,7 +188,7 @@ export function NotesHome() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search your notes…"
               aria-label="Search notes"
-              className="h-10 w-full rounded-xl border border-line-strong bg-surface pl-9 pr-3 text-[14px] text-fg placeholder:text-subtle focus:border-accent/60 focus:outline-none"
+              className="h-11 w-full rounded-lg border border-line-strong bg-surface pl-9 pr-3 text-[14px] text-fg placeholder:text-subtle focus:border-accent focus:outline-none"
             />
           </div>
           {!filtered ? (
@@ -203,13 +196,13 @@ export function NotesHome() {
               <Spinner />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line-strong p-8 text-center text-[13px] text-muted">
+            <div className="rounded-xl border border-dashed border-line-strong p-8 text-center text-[13px] text-muted">
               {query ? "No notes match your search." : "Your saved notes will appear here."}
             </div>
           ) : (
             <div className="space-y-2">
               {filtered.map((n) => (
-                <Link key={n.id} href={`/notes/${n.id}`} className="block rounded-xl border border-line bg-surface p-4 transition hover:border-white/20 hover:bg-surface-2">
+                <Link key={n.id} href={`/notes/${n.id}`} className="lift block rounded-xl border border-line bg-surface p-4 hover:border-fg/20">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="truncate font-medium">{n.title}</div>
@@ -227,7 +220,7 @@ export function NotesHome() {
                     <span
                       className={cn(
                         "shrink-0 rounded-md px-1.5 py-0.5 text-[11px]",
-                        n.status === "generating" ? "bg-accent/15 text-accent-strong" : n.status === "error" ? "bg-danger/15 text-danger" : "bg-white/[0.06] text-muted",
+                        n.status === "generating" ? "bg-fg/[0.05] text-accent-strong" : n.status === "error" ? "bg-danger/10 text-danger" : "bg-fg/[0.05] font-mono text-muted",
                       )}
                     >
                       {n.status === "generating" ? "writing…" : n.status === "error" ? "failed" : `${Math.round(n.content.length / 1000)}k chars`}

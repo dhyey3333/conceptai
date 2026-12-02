@@ -134,21 +134,21 @@ export function VideoButton({ lesson, ready }: { lesson: Lesson; ready: boolean 
         onClick={() => setOpen((v) => !v)}
         title={job?.state === "done" ? "This lesson's video is ready to download" : ready ? "Download this lesson as a video (MP4)" : "Available once the whole lesson is written"}
         aria-label="Download as video"
-        className="relative grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-white/[0.07] hover:text-fg"
+        className="relative grid h-9 w-9 place-items-center rounded-lg text-muted transition hover:bg-fg/[0.07] hover:text-fg"
       >
         <Clapperboard size={17} />
         {busy && <span className="absolute right-1.5 top-1.5 h-2 w-2 animate-pulse rounded-full bg-accent" />}
         {job?.state === "done" && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-ok" />}
       </button>
       {open && (
-        <div className="absolute right-0 top-11 z-50 w-80 animate-fade-in space-y-3 rounded-2xl border border-line-strong bg-surface-2 p-4 text-[13px] shadow-2xl">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-subtle">Download as video</div>
+        <div className="absolute right-0 top-11 z-50 w-80 animate-fade-in space-y-3 rounded-xl border border-line-strong bg-surface-2 p-4 text-[13px] shadow-2xl">
+          <div className="text-[12px] font-medium text-subtle">Download as video</div>
           {job?.state === "done" ? (
             <>
               <p className="text-fg">Your video is ready: the whole lesson as an MP4, with the whiteboard, captions and the teacher&apos;s voice.</p>
               <button
                 onClick={() => void download()}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 font-medium text-white transition hover:brightness-110"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 font-medium text-white transition hover:bg-accent-strong"
               >
                 <Download size={15} /> Download
               </button>
@@ -159,14 +159,14 @@ export function VideoButton({ lesson, ready }: { lesson: Lesson; ready: boolean 
                 <Spinner size={14} className="mt-0.5 shrink-0" />
                 <p className="text-fg">{step}</p>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+              <div className="h-1.5 overflow-hidden rounded-full bg-fg/10">
                 <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${Math.round(Math.min(1, fraction) * 100)}%` }} />
               </div>
               <p className="text-[12px] text-muted">It&apos;s being made in the background (about as long as the lesson plays), so it&apos;s ready when you want it.</p>
               <button
                 disabled={wanted}
                 onClick={() => void download()}
-                className="w-full rounded-lg border border-line-strong px-3 py-2 text-muted hover:bg-white/[0.05] disabled:opacity-60"
+                className="w-full rounded-lg border border-line-strong px-3 py-2 text-muted hover:bg-fg/[0.05] disabled:opacity-60"
               >
                 {wanted ? "It will download as soon as it's ready" : "Download when ready"}
               </button>
@@ -177,7 +177,7 @@ export function VideoButton({ lesson, ready }: { lesson: Lesson; ready: boolean 
               {!ready ? (
                 <p className="text-muted">Available once every part of the lesson is written and checked; it then starts being made on its own.</p>
               ) : (
-                <button onClick={() => void download()} className="w-full rounded-lg bg-accent px-3 py-2 font-medium text-white transition hover:brightness-110">
+                <button onClick={() => void download()} className="w-full rounded-lg bg-accent px-3 py-2 font-medium text-white transition hover:bg-accent-strong">
                   {job?.state === "error" ? "Try again" : "Make the video"}
                 </button>
               )}

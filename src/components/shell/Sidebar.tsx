@@ -35,25 +35,22 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav className="flex h-full flex-col">
-      <div className="flex items-center gap-2.5 px-4 pb-3 pt-4">
-        <Logo />
-        <div className="leading-tight">
-          <div className="text-[15px] font-semibold tracking-tight">ConceptAI</div>
-          <div className="text-[11px] text-subtle">Your AI teacher</div>
-        </div>
-      </div>
+      <Link href="/" onClick={onNavigate} className="flex h-14 items-center gap-2.5 px-5" aria-label="ConceptAI, dashboard">
+        <Logo size={20} />
+        <span className="text-[16px] font-medium tracking-[-0.015em]">ConceptAI</span>
+      </Link>
 
-      <div className="px-3">
+      <div className="px-3 pt-1">
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex h-10 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-accent-strong to-accent text-sm font-medium text-white shadow-[0_8px_24px_-10px_rgb(139_123_255/0.8)] transition hover:brightness-110"
+          className="flex h-10 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 text-sm font-medium text-fg transition duration-150 hover:-translate-y-px hover:border-fg/30 active:translate-y-0 active:scale-[0.98] motion-reduce:transform-none"
         >
-          <Plus size={16} /> New lesson
+          <Plus size={16} className="text-accent" /> New lesson
         </Link>
       </div>
 
-      <div className="mt-3 space-y-0.5 px-2">
+      <div className="mt-4 space-y-0.5 px-3">
         <NavLink href="/" icon={<House size={16} />} active={path === "/"} onClick={onNavigate}>
           Dashboard
         </NavLink>
@@ -62,7 +59,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </NavLink>
       </div>
 
-      <div className="mt-4 min-h-0 flex-1 space-y-5 overflow-y-auto px-2 pb-4">
+      <div className="mt-5 min-h-0 flex-1 space-y-6 overflow-y-auto px-3 pb-4">
         <Section title="Recent lessons" empty={lessons?.length === 0 ? "Lessons you start appear here." : null}>
           {lessons?.slice(0, 30).map((l) => (
             <ListRow
@@ -93,7 +90,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </Section>
       </div>
 
-      <div className="space-y-1.5 border-t border-line px-4 py-3 text-[12px] text-muted">
+      <div className="space-y-1.5 border-t border-line px-5 py-4 text-[12px] text-muted">
         <div className="flex items-center gap-2">
           <span className={cn("h-2 w-2 rounded-full", status?.llm.configured ? "bg-ok" : status ? "bg-warn" : "bg-subtle")} />
           {status?.llm.configured ? (
@@ -151,8 +148,8 @@ function NavLink({ href, icon, active, children, onClick }: { href: string; icon
       href={href}
       onClick={onClick}
       className={cn(
-        "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition",
-        active ? "bg-white/[0.07] text-fg" : "text-muted hover:bg-white/[0.04] hover:text-fg",
+        "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition",
+        active ? "bg-fg/[0.06] font-medium text-fg" : "text-muted hover:bg-fg/[0.04] hover:text-fg",
       )}
     >
       {icon}
@@ -164,9 +161,9 @@ function NavLink({ href, icon, active, children, onClick }: { href: string; icon
 function Section({ title, children, empty }: { title: string; children: React.ReactNode; empty: string | null }) {
   return (
     <div>
-      <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-subtle">{title}</div>
-      <div className="space-y-0.5">{children}</div>
-      {empty && <div className="px-3 py-1 text-[12px] text-subtle">{empty}</div>}
+      <h2 className="mb-1 px-2.5 text-[12px] font-medium text-subtle">{title}</h2>
+      <div className="space-y-px">{children}</div>
+      {empty && <p className="px-2.5 py-1 text-[12px] leading-relaxed text-subtle">{empty}</p>}
     </div>
   );
 }
@@ -189,18 +186,18 @@ function ListRow({
   onClick?: () => void;
 }) {
   return (
-    <div className={cn("group relative rounded-lg transition", active ? "bg-white/[0.07]" : "hover:bg-white/[0.04]")}>
-      <Link href={href} onClick={onClick} className="flex items-start gap-2.5 px-3 py-2 pr-9">
-        <span className="mt-0.5 text-subtle">{icon}</span>
+    <div className={cn("group relative rounded-lg transition", active ? "bg-fg/[0.06]" : "hover:bg-fg/[0.04]")}>
+      <Link href={href} onClick={onClick} className="flex items-start gap-2.5 px-2.5 py-2 pr-9">
+        <span className={cn("mt-0.5", active ? "text-accent" : "text-subtle")}>{icon}</span>
         <span className="min-w-0">
-          <span className={cn("block truncate text-[13px]", active ? "text-fg" : "text-fg/85")}>{title}</span>
-          <span className="block truncate text-[11px] text-subtle">{meta}</span>
+          <span className={cn("block truncate text-[13px]", active ? "font-medium text-fg" : "text-fg/85")}>{title}</span>
+          <span className="block truncate text-[12px] text-subtle">{meta}</span>
         </span>
       </Link>
       <button
         aria-label={`Delete ${title}`}
         onClick={onDelete}
-        className="absolute right-1.5 top-2 hidden h-7 w-7 place-items-center rounded-md text-subtle hover:bg-danger/15 hover:text-danger group-hover:grid"
+        className="absolute right-1.5 top-2 grid h-7 w-7 place-items-center rounded-md text-subtle opacity-0 transition hover:bg-danger/10 hover:text-danger focus-visible:opacity-100 group-hover:opacity-100"
       >
         <Trash size={13} />
       </button>
@@ -210,7 +207,7 @@ function ListRow({
 
 export function MobileClose({ onClick }: { onClick: () => void }) {
   return (
-    <button aria-label="Close menu" onClick={onClick} className="absolute right-3 top-4 grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-white/5">
+    <button aria-label="Close menu" onClick={onClick} className="absolute right-2 top-1.5 grid h-11 w-11 place-items-center rounded-lg text-muted hover:bg-fg/[0.06] hover:text-fg">
       <X size={18} />
     </button>
   );

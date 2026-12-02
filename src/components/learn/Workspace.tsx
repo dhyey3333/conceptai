@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ChevronLeft, ChevronRight, CircleQuestionMark, ListTree, Menu, MessageSquare, Mic, NotebookPen, Play, RotateCcw, Sparkles, TriangleAlert, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleQuestionMark, ListTree, Menu, MessageSquare, Mic, NotebookPen, ListChecks, Play, RotateCcw, TriangleAlert, X } from "lucide-react";
 import { fetchStatus, type ServerStatus } from "@/lib/api";
 import { summarizeItem } from "@/lib/board/summary";
 import { LessonSession, type SessionState } from "@/lib/lesson/session";
@@ -54,7 +54,7 @@ export function Workspace({ id, autostart }: { id: string; autostart: boolean })
   if (boot === "missing")
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-        <div className="text-lg font-semibold">Lesson not found</div>
+        <div className="text-lg font-medium tracking-[-0.01em]">Lesson not found</div>
         <p className="text-sm text-muted">It may have been deleted, or saved in a different browser.</p>
         <Link href="/" className="text-sm text-accent-strong hover:underline">
           Start a new lesson
@@ -233,7 +233,7 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
       {/* listening */}
       {s.mic === "listening" && (
         <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center px-6">
-          <div className="flex max-w-xl animate-fade-in items-center gap-3 rounded-2xl border border-danger/40 bg-surface/95 px-4 py-3 shadow-2xl backdrop-blur">
+          <div className="flex max-w-xl animate-fade-in items-center gap-3 rounded-xl border border-danger/40 bg-surface/95 px-4 py-3 shadow-2xl backdrop-blur">
             <span className="relative grid h-9 w-9 place-items-center rounded-full bg-danger text-white">
               <span className="absolute inset-0 animate-ping rounded-full bg-danger/50" />
               <Mic size={16} />
@@ -263,7 +263,7 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
       {s.phase === "idle" && s.timeline.length > 0 && (
         <div className="absolute inset-0 z-10 grid place-items-center bg-black/25 backdrop-blur-[1px]">
           <button onClick={() => session.play()} className="group flex flex-col items-center gap-3">
-            <span className="grid h-20 w-20 place-items-center rounded-full bg-gradient-to-b from-accent-strong to-accent text-white shadow-[0_10px_40px_-8px_rgb(139_123_255/0.9)] transition group-hover:scale-105">
+            <span className="grid h-20 w-20 place-items-center rounded-full bg-accent text-white shadow-[0_12px_32px_-12px_rgb(0_0_0/0.7)] transition group-hover:scale-105 group-hover:bg-accent-strong group-active:scale-95 motion-reduce:transform-none">
               <Play size={32} className="translate-x-0.5" />
             </span>
             <span className="text-sm font-medium text-fg">Start the lesson</span>
@@ -275,11 +275,11 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
 
   const empty =
     l.status === "error" ? (
-      <div className="pointer-events-auto max-w-md rounded-2xl border border-line-strong bg-surface/95 p-6 text-center shadow-2xl">
+      <div className="pointer-events-auto max-w-md rounded-xl border border-line-strong bg-surface/95 p-6 text-center shadow-2xl">
         <TriangleAlert className="mx-auto mb-2 text-warn" size={26} />
         {l.error === "llm_not_configured" ? (
           <>
-            <div className="font-semibold">An AI provider is needed for new topics</div>
+            <div className="font-medium">An AI provider is needed for new topics</div>
             <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
               Copy <code>.env.example</code> to <code>.env.local</code>, set <code>LLM_PROVIDER</code> and <code>LLM_API_KEY</code> (or use local Ollama),
               then restart. Meanwhile, the sample lessons on the dashboard work offline.
@@ -290,7 +290,7 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
           </>
         ) : (
           <>
-            <div className="font-semibold">Couldn&apos;t plan this lesson</div>
+            <div className="font-medium">Couldn&apos;t plan this lesson</div>
             <p className="mt-1.5 text-[13px] text-muted">{l.error}</p>
             <Button className="mt-4" onClick={() => session.retryOutline()}>
               <RotateCcw size={14} /> Try again
@@ -300,14 +300,9 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
       </div>
     ) : s.timeline.length === 0 ? (
       <div className="flex flex-col items-center gap-4 text-center">
-        <div className="relative grid h-16 w-16 place-items-center">
-          <span className="absolute inset-0 animate-ping rounded-full bg-accent/20" />
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-accent/20 text-accent-strong">
-            <Sparkles size={24} />
-          </span>
-        </div>
+        <Spinner size={26} />
         <div>
-          <div className="text-lg font-semibold text-fg">
+          <div className="text-lg font-medium text-fg">
             {researching ? "Researching the topic…" : l.outline ? "Preparing the first part…" : "Planning your lesson…"}
           </div>
           <div className="mt-1 text-sm text-muted">{l.outline ? `“${l.outline.sections[0]?.title}”` : `Topic: ${l.topic}`}</div>
@@ -342,7 +337,7 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
         aria-label="Previous board page"
         disabled={pageIndex <= 0 || !pageHasContent(sections[pageIndex - 1]?.id)}
         onClick={() => session.viewPage(sections[pageIndex - 1].id)}
-        className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-fg disabled:opacity-30"
+        className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-fg/5 hover:text-fg disabled:opacity-30"
       >
         <ChevronLeft size={15} />
       </button>
@@ -353,7 +348,7 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
         aria-label="Next board page"
         disabled={pageIndex >= sections.length - 1 || !pageHasContent(sections[pageIndex + 1]?.id)}
         onClick={() => session.viewPage(sections[pageIndex + 1].id)}
-        className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-fg disabled:opacity-30"
+        className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-fg/5 hover:text-fg disabled:opacity-30"
       >
         <ChevronRight size={15} />
       </button>
@@ -369,14 +364,14 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
     <div className="flex min-h-full flex-col xl:h-full">
       {/* header */}
       <header className="no-print flex shrink-0 items-center gap-3 border-b border-line px-4 py-2.5">
-        <button aria-label="Open menu" onClick={openSidebar} className="hidden h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-fg lg:grid">
+        <button aria-label="Open menu" onClick={openSidebar} className="hidden h-9 w-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-fg/5 hover:text-fg lg:grid">
           <Menu size={18} />
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            {l.outline?.subject && <span className="rounded-md bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-muted">{l.outline.subject}</span>}
+            {l.outline?.subject && <span className="rounded-md bg-fg/[0.06] px-1.5 py-0.5 text-[11px] text-muted">{l.outline.subject}</span>}
             {l.sample && <span className="rounded-md bg-accent-2/15 px-1.5 py-0.5 text-[11px] text-accent-2">Sample</span>}
-            <h1 className="truncate text-[15px] font-semibold">{l.outline?.title ?? l.topic}</h1>
+            <h1 className="truncate text-[15px] font-medium">{l.outline?.title ?? l.topic}</h1>
             {l.model && (
               <span className="hidden shrink-0 rounded-md border border-line-strong px-1.5 py-0.5 text-[11px] text-muted sm:inline" title="Model teaching this lesson">
                 {modelLabel(l.model)}
@@ -469,7 +464,7 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
           <PlayerBar s={s} session={session} onMic={toggleMic} canAsk={llm && !!l.outline} />
         </div>
 
-        <aside className="no-print flex h-[70vh] w-full shrink-0 flex-col rounded-2xl border border-line bg-surface p-3 xl:h-auto xl:w-[400px] 2xl:w-[440px]">
+        <aside className="no-print flex h-[70vh] w-full shrink-0 flex-col rounded-xl border border-line bg-surface p-3 xl:h-auto xl:w-[400px] 2xl:w-[440px]">
           <Tabs<Tab>
             value={tab}
             onChange={setTab}
@@ -481,7 +476,7 @@ function LessonView({ lesson, status, autostart }: { lesson: Lesson; status: Ser
                 icon: <MessageSquare size={14} />,
                 badge: s.asking ? <Spinner size={11} /> : null,
               },
-              { value: "practice", label: "Practice", icon: <Sparkles size={14} /> },
+              { value: "practice", label: "Practice", icon: <ListChecks size={14} /> },
               { value: "notes", label: "Notes", icon: <NotebookPen size={14} /> },
             ]}
           />

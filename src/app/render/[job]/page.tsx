@@ -117,9 +117,9 @@ export default function RenderPage() {
   if (error) return <div className="grid h-dvh place-items-center text-danger">Could not load this video: {error}</div>;
   const part = data && pos ? data.parts[pos.part] : null;
   return (
-    <div className="render-video flex h-dvh flex-col bg-bg p-3">
+    <div className="render-video on-board flex h-dvh flex-col bg-bg p-3">
       <div className="flex h-9 shrink-0 items-center gap-3 px-2 text-sm">
-        <span className="font-semibold text-fg">{data?.title}</span>
+        <span className="font-medium text-fg">{data?.title}</span>
         {part && <span className="truncate text-muted">· Part {pos!.part + 1}: {part.title}</span>}
         <span className="ml-auto text-xs text-subtle">ConceptAI</span>
       </div>
@@ -137,8 +137,8 @@ export default function RenderPage() {
         {!pos && data && (
           <div className="absolute inset-0 grid place-items-center rounded-2xl bg-bg/80">
             <div className="text-center">
-              <div className="text-sm uppercase tracking-widest text-accent">A ConceptAI lesson</div>
-              <div className="mt-3 max-w-3xl text-4xl font-bold text-fg">{data.title}</div>
+              <div className="text-base text-accent-strong">A ConceptAI lesson</div>
+              <div className="mt-3 max-w-3xl text-4xl font-medium tracking-[-0.03em] text-fg">{data.title}</div>
             </div>
           </div>
         )}

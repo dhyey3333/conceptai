@@ -78,7 +78,7 @@ export function NoteEditor({ id }: { id: string }) {
   if (note === "missing")
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
-        <div className="text-lg font-semibold">Notes not found</div>
+        <div className="text-lg font-medium tracking-[-0.01em]">Notes not found</div>
         <Link href="/notes" className="text-sm text-accent-strong hover:underline">
           Back to notes
         </Link>
@@ -138,7 +138,7 @@ export function NoteEditor({ id }: { id: string }) {
   return (
     <div className="print-flow flex min-h-full flex-col lg:h-full">
       <header className="no-print flex shrink-0 flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
-        <Link href={note.lessonId ? `/learn/${note.lessonId}` : "/notes"} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-white/5 hover:text-fg" title={note.lessonId ? "Back to the lesson" : "All notes"}>
+        <Link href={note.lessonId ? `/learn/${note.lessonId}` : "/notes"} className="grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-fg/5 hover:text-fg" title={note.lessonId ? "Back to the lesson" : "All notes"}>
           <ArrowLeft size={17} />
         </Link>
         <input
@@ -146,7 +146,7 @@ export function NoteEditor({ id }: { id: string }) {
           onChange={(e) => setTitle(e.target.value)}
           onBlur={() => title.trim() && title !== note.title && void persist({ title: title.trim().slice(0, 140) })}
           aria-label="Notes title"
-          className="min-w-[180px] flex-1 truncate rounded-lg bg-transparent px-2 py-1 text-[15px] font-semibold text-fg hover:bg-white/[0.04] focus:bg-white/[0.06] focus:outline-none"
+          className="min-w-[180px] flex-1 truncate rounded-lg bg-transparent px-2 py-1 text-[15px] font-medium text-fg hover:bg-fg/[0.04] focus:bg-fg/[0.06] focus:outline-none"
         />
         <span className="hidden text-[12px] text-subtle sm:inline">
           {generating ? (
@@ -230,7 +230,7 @@ export function NoteEditor({ id }: { id: string }) {
 
       <div className={cn("print-flow min-h-0 flex-1 gap-4 p-4", effectiveMode === "split" ? "grid lg:grid-cols-2" : "flex")}>
         {effectiveMode !== "preview" && (
-          <div className="no-print flex min-h-[60vh] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-surface lg:min-h-0">
+          <div className="no-print flex min-h-[60vh] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface lg:min-h-0">
             <div className="flex items-center gap-0.5 border-b border-line px-2 py-1.5">
               <ToolBtn title="Bold" onClick={() => wrap("**")}>
                 <Bold size={14} />
@@ -261,7 +261,7 @@ export function NoteEditor({ id }: { id: string }) {
         )}
         {effectiveMode !== "edit" && (
           <div className="print-flow min-w-0 flex-1 overflow-y-auto">
-            <article className="print-area mx-auto max-w-[820px] rounded-2xl bg-[#fbfaf7] px-6 py-8 shadow-[0_20px_60px_-30px_rgb(0_0_0/0.8)] sm:px-12 sm:py-12">
+            <article className="print-area mx-auto max-w-[820px] rounded-xl border border-line bg-[#fbfaf7] px-6 py-8 shadow-[0_1px_2px_rgb(11_12_14/0.05),0_24px_48px_-32px_rgb(11_12_14/0.4)] sm:px-12 sm:py-12">
               {note.sources?.length ? (
                 <div className="mb-4 text-[12px] text-[#8a8170]">Based on: {note.sources.map((s) => s.name).join(", ")}</div>
               ) : null}
@@ -289,7 +289,7 @@ export function NoteEditor({ id }: { id: string }) {
 
 function ToolBtn({ title, onClick, children }: { title: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" title={title} aria-label={title} onClick={onClick} className="grid h-7 w-7 place-items-center rounded-md text-muted hover:bg-white/10 hover:text-fg">
+    <button type="button" title={title} aria-label={title} onClick={onClick} className="grid h-7 w-7 place-items-center rounded-md text-muted hover:bg-fg/10 hover:text-fg">
       {children}
     </button>
   );

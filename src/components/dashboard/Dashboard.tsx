@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Atom, BookOpen, Calculator, Dna, MessageSquare, Mic, NotebookPen, PenLine, Sparkles, TriangleAlert } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, BookOpen, TriangleAlert } from "lucide-react";
 import { fetchStatus, type ServerStatus } from "@/lib/api";
 import { DEPTHS, LANGUAGES, LEVELS, newId, type Depth, type Language, type Lesson, type Level } from "@/lib/lesson/types";
 import { chooseTier, shouldResearch, type ResearchPref, type TierPref } from "@/lib/lesson/routing";
@@ -11,7 +11,8 @@ import { buildSampleLesson, SAMPLE_CARDS } from "@/lib/lesson/samples";
 import { store } from "@/lib/store";
 import { useLists } from "@/lib/useLists";
 import { modelLabel, timeAgo } from "@/lib/utils";
-import { Button, Chip } from "@/components/ui";
+import { Button, Segmented } from "@/components/ui";
+import { renderLatex } from "@/lib/math/render";
 import { SourceUpload, type Source } from "@/components/SourceUpload";
 
 const EXAMPLES = [
@@ -26,12 +27,6 @@ const EXAMPLES = [
   "Quadratic equations",
   "The French Revolution",
 ];
-
-const SAMPLE_ICON: Record<string, React.ReactNode> = {
-  Mathematics: <Calculator size={18} />,
-  Physics: <Atom size={18} />,
-  Biology: <Dna size={18} />,
-};
 
 export function Dashboard() {
   const router = useRouter();
@@ -100,232 +95,260 @@ export function Dashboard() {
     router.push(`/learn/${id}?start=1`);
   };
 
+  const realLessons = lessons?.filter((l) => !l.sample) ?? [];
+
   return (
-    <div className="relative min-h-full">
-      {/* ambient glow */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgb(139_123_255/0.18),transparent_65%)]" />
-      <div className="relative mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-8 sm:pt-16">
-        <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface/70 px-3 py-1 text-[12px] text-muted">
-            <Sparkles size={13} className="text-accent-strong" /> Any concept, any subject, explained like your favourite teacher
+    <div className="mx-auto w-full max-w-[1040px] px-5 pb-20 pt-10 sm:px-10 sm:pt-14">
+      <header className="max-w-[720px]">
+        <h1 className="text-balance text-[32px] font-medium leading-[1.06] tracking-[-0.035em] sm:text-[44px]">
+          An AI teacher for school, <span className="whitespace-nowrap">JEE-NEET</span> and college
+        </h1>
+        <p className="mt-4 max-w-[62ch] text-pretty text-[16px] leading-relaxed text-muted">
+          Type a topic or attach your syllabus. ConceptAI explains it out loud, writes every step on a chalkboard, and stops
+          whenever you ask a question. Lessons in English, Hinglish or Hindi.
+        </p>
+      </header>
+
+      {status && !llm && (
+        <div className="mt-6 flex max-w-[720px] items-start gap-3 rounded-xl border border-warn/30 bg-warn/[0.07] px-4 py-3 text-[13px] leading-relaxed text-fg">
+          <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
+          <div>
+            <b className="font-medium">No AI provider is set up yet.</b> The sample lessons below work right away. To teach any topic, copy{" "}
+            <code className="rounded bg-fg/[0.06] px-1 font-mono text-[12px]">.env.example</code> to{" "}
+            <code className="rounded bg-fg/[0.06] px-1 font-mono text-[12px]">.env.local</code>, set{" "}
+            <code className="rounded bg-fg/[0.06] px-1 font-mono text-[12px]">LLM_PROVIDER</code> and{" "}
+            <code className="rounded bg-fg/[0.06] px-1 font-mono text-[12px]">LLM_API_KEY</code> (or point it at a local Ollama), and restart the server.
           </div>
-          <h1 className="text-balance text-4xl font-bold tracking-tight sm:text-5xl">
-            What do you want to <span className="text-gradient">understand</span> today?
-          </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-pretty text-[15px] text-muted">
-            ConceptAI teaches it step by step on a live whiteboard: speaking, drawing diagrams, solving equations. Interrupt
-            anytime with a question, and get exam-ready notes as you learn.
-          </p>
+        </div>
+      )}
+
+      {/* The composer: one sheet with the topic on top, its settings below, the action at the bottom right. */}
+      <form
+        className="mt-8 rounded-xl border border-line bg-surface shadow-[0_1px_2px_rgb(11_12_14/0.05),0_16px_40px_-28px_rgb(11_12_14/0.35)] transition-colors focus-within:border-fg/25"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void start();
+        }}
+      >
+        <label htmlFor="topic" className="sr-only">
+          Topic to learn
+        </label>
+        <textarea
+          id="topic"
+          ref={inputRef}
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              void start();
+            }
+          }}
+          rows={2}
+          maxLength={300}
+          placeholder={fromFile ? `Teach me ${sources[0]?.name}, or type what to focus on` : "Faraday's law of electromagnetic induction"}
+          className="block min-h-[88px] w-full resize-none bg-transparent px-5 pb-3 pt-5 text-[19px] leading-snug tracking-[-0.01em] text-fg placeholder:text-subtle focus:outline-none focus-visible:outline-none"
+        />
+
+        <div className="grid grid-cols-1 items-center gap-x-5 gap-y-3 border-t border-line px-5 py-4 sm:grid-cols-[72px_1fr] xl:grid-cols-[72px_auto_72px_1fr]">
+          <Setting label="Level">
+            <Segmented label="Level" value={level} onChange={setLevel} items={LEVELS.map((l) => ({ value: l.value, label: l.label, title: l.hint }))} />
+          </Setting>
+          <Setting label="Language">
+            <Segmented label="Language" value={language} onChange={setLanguage} items={LANGUAGES.map((l) => ({ value: l.value, label: l.label }))} />
+          </Setting>
+          <Setting label="Length">
+            <Segmented
+              label="Length"
+              value={depth}
+              onChange={setDepth}
+              items={DEPTHS.filter((d) => d.value !== "full" || sources.length > 0).map((d) => ({ value: d.value, label: d.label, title: d.hint }))}
+            />
+          </Setting>
+          {llm && researchMode !== "off" && (
+            <Setting label="Research">
+              <Segmented
+                label="Research"
+                value={researchPref}
+                onChange={setResearchPref}
+                items={[
+                  { value: "auto", label: "Auto", title: "Look it up first for College and Advanced levels" },
+                  { value: "on", label: "Always", title: researchMode === "web" ? "Search the web before teaching" : "Read Wikipedia before teaching" },
+                  { value: "off", label: "Off" },
+                ]}
+              />
+            </Setting>
+          )}
+          {llm && fast && (
+            <Setting label="Teacher">
+              <Segmented
+                label="Teacher"
+                value={tierPref}
+                onChange={setTierPref}
+                items={[
+                  { value: "auto", label: "Auto", title: `${modelLabel(fast.model)} for School and JEE/NEET, ${modelLabel(status?.llm.model)} for College and Advanced` },
+                  { value: "fast", label: short(fast.model), title: "Cheaper and faster" },
+                  { value: "best", label: short(status?.llm.model), title: "Most capable" },
+                ]}
+              />
+            </Setting>
+          )}
         </div>
 
-        {status && !llm && (
-          <div className="mx-auto mb-5 flex max-w-3xl items-start gap-3 rounded-xl border border-warn/30 bg-warn/10 px-4 py-3 text-[13px] text-fg">
-            <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
-            <div>
-              <b>No AI provider configured yet.</b> The sample lessons below work right away. To teach any topic, copy{" "}
-              <code className="rounded bg-black/30 px-1">.env.example</code> to <code className="rounded bg-black/30 px-1">.env.local</code>, set{" "}
-              <code className="rounded bg-black/30 px-1">LLM_PROVIDER</code> and <code className="rounded bg-black/30 px-1">LLM_API_KEY</code> (or point it at a
-              local Ollama), and restart the server.
-            </div>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-xl border-t border-line bg-surface-2 px-3 py-3 sm:px-4">
+          <SourceUpload
+            sources={sources}
+            onChange={(next) => {
+              // Material attached: teach all of it by default; removed: back to a normal lesson.
+              if (next.length && !sources.length) setDepth("full");
+              if (!next.length && depth === "full") setDepth("standard");
+              setSources(next);
+            }}
+            label="Attach syllabus, PDF or slides"
+          />
+          {llm && (
+            <p className="w-full min-w-0 px-1 text-[12px] leading-snug text-subtle sm:w-auto sm:flex-1 sm:px-0">
+              Taught by <span className="font-mono text-[11.5px] text-muted">{modelLabel(plannedModel)}</span>
+              {plannedResearch ? (researchMode === "web" ? ", researched on the web first" : ", researched on Wikipedia first") : ""}
+              {tierPref === "auto" && fast ? ". Moves up to the stronger model if the topic turns out advanced." : ""}
+            </p>
+          )}
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            className="w-full sm:ml-auto sm:w-auto"
+            loading={busy}
+            disabled={!llm || (topic.trim().length < 2 && !fromFile)}
+            title={llm ? (topic.trim() || !fromFile ? "Start the lesson" : `Teach me ${sources[0]?.name}`) : "Set up an AI provider first"}
+          >
+            Start lesson <ArrowRight size={16} />
+          </Button>
+        </div>
+      </form>
 
-        {/* topic composer */}
-        <form
-          className="mx-auto max-w-3xl rounded-2xl border border-line-strong bg-surface/80 p-3 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.9)] backdrop-blur"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void start();
-          }}
-        >
-          <div className="flex items-start gap-2">
-            <textarea
-              ref={inputRef}
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  void start();
-                }
-              }}
-              rows={2}
-              maxLength={300}
-              placeholder={fromFile ? `Teach me ${sources[0]?.name}, or type what to focus on` : "e.g. Explain electromagnetic induction with Faraday's law"}
-              className="min-h-[56px] flex-1 resize-none bg-transparent px-2 py-2 text-[17px] text-fg placeholder:text-subtle focus:outline-none"
-              aria-label="Topic to learn"
-            />
-            <Button type="submit" variant="primary" size="lg" loading={busy} disabled={!llm || (topic.trim().length < 2 && !fromFile)} title={llm ? (topic.trim() || !fromFile ? "Start the lesson" : `Teach me ${sources[0]?.name}`) : "Configure an AI provider first"}>
-              Teach me <ArrowRight size={16} />
-            </Button>
-          </div>
-          <div className="mt-2 space-y-2.5 border-t border-line px-2 pt-3">
-            <OptionRow label="Level">
-              {LEVELS.map((l) => (
-                <Chip key={l.value} active={level === l.value} onClick={() => setLevel(l.value)} title={l.hint}>
-                  {l.label}
-                </Chip>
-              ))}
-            </OptionRow>
-            <div className="flex flex-wrap gap-x-6 gap-y-2.5">
-              <OptionRow label="Language">
-                {LANGUAGES.map((l) => (
-                  <Chip key={l.value} active={language === l.value} onClick={() => setLanguage(l.value)}>
-                    {l.label}
-                  </Chip>
-                ))}
-              </OptionRow>
-              <OptionRow label="Length">
-                {DEPTHS.filter((d) => d.value !== "full" || sources.length > 0).map((d) => (
-                  <Chip key={d.value} active={depth === d.value} onClick={() => setDepth(d.value)} title={d.hint}>
-                    {d.label}
-                  </Chip>
-                ))}
-              </OptionRow>
-            </div>
-            {llm && (fast || researchMode !== "off") && (
-              <div className="flex flex-wrap gap-x-6 gap-y-2.5">
-                {fast && (
-                  <OptionRow label="Teacher">
-                    <Chip active={tierPref === "auto"} onClick={() => setTierPref("auto")} title={`${modelLabel(fast.model)} for School and JEE/NEET, ${modelLabel(status?.llm.model)} for College and Advanced`}>
-                      Auto
-                    </Chip>
-                    <Chip active={tierPref === "fast"} onClick={() => setTierPref("fast")} title="Cheaper and faster">
-                      {short(fast.model)}
-                    </Chip>
-                    <Chip active={tierPref === "best"} onClick={() => setTierPref("best")} title="Most capable">
-                      {short(status?.llm.model)}
-                    </Chip>
-                  </OptionRow>
-                )}
-                {researchMode !== "off" && (
-                  <OptionRow label="Research">
-                    <Chip active={researchPref === "auto"} onClick={() => setResearchPref("auto")} title="Look it up first for College and Advanced levels">
-                      Auto
-                    </Chip>
-                    <Chip active={researchPref === "on"} onClick={() => setResearchPref("on")} title={researchMode === "web" ? "Search the web before teaching" : "Read Wikipedia before teaching"}>
-                      Always
-                    </Chip>
-                    <Chip active={researchPref === "off"} onClick={() => setResearchPref("off")}>
-                      Off
-                    </Chip>
-                  </OptionRow>
-                )}
-              </div>
-            )}
-            <OptionRow label="Source">
-              <SourceUpload
-                sources={sources}
-                onChange={(next) => {
-                  // Material attached: teach all of it by default; removed: back to a normal lesson.
-                  if (next.length && !sources.length) setDepth("full");
-                  if (!next.length && depth === "full") setDepth("standard");
-                  setSources(next);
-                }}
-                label="Teach from my syllabus / PDF / slides"
-              />
-            </OptionRow>
-            {llm && (
-              <p className="pl-[4.5rem] text-[12px] text-subtle">
-                Taught by <span className="text-muted">{modelLabel(plannedModel)}</span>
-                {plannedResearch ? (researchMode === "web" ? ", researched on the web first" : ", researched on Wikipedia first") : ""}
-                {tierPref === "auto" && fast ? " (upgrades automatically if the topic turns out to be advanced)" : ""}
-              </p>
-            )}
-          </div>
-        </form>
-
-        <div className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-2">
-          {EXAMPLES.map((ex) => (
-            <button
-              key={ex}
-              onClick={() => (llm ? void start(ex) : setTopic(ex))}
-              className="rounded-full border border-line bg-surface/60 px-3 py-1.5 text-[13px] text-muted transition hover:border-accent/40 hover:text-fg"
-            >
+      <div className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[14px]">
+        <span className="mr-2 text-subtle">Try</span>
+        {EXAMPLES.map((ex, i) => (
+          <span key={ex} className="inline-flex items-center">
+            <button type="button" onClick={() => (llm ? void start(ex) : setTopic(ex))} className="link-draw py-1.5 text-muted transition-colors hover:text-fg">
               {ex}
+            </button>
+            {i < EXAMPLES.length - 1 && (
+              <span aria-hidden className="px-1.5 text-subtle/60">
+                ·
+              </span>
+            )}
+          </span>
+        ))}
+      </div>
+
+      {realLessons.length > 0 && (
+        <section className="mt-16" aria-labelledby="continue">
+          <SectionHead id="continue" title="Your lessons" />
+          <ul className="overflow-hidden rounded-xl border border-line bg-surface">
+            {realLessons.slice(0, 6).map((l) => (
+              <li key={l.id} className="border-b border-line last:border-b-0">
+                <Link href={`/learn/${l.id}`} className="group flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface-2">
+                  <BookOpen size={16} className="shrink-0 text-subtle group-hover:text-accent" />
+                  <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{l.title}</span>
+                  <span className="hidden shrink-0 text-[13px] text-subtle sm:inline">
+                    {l.subject ? `${l.subject} · ` : ""}
+                    {timeAgo(l.updatedAt)}
+                  </span>
+                  <ArrowRight size={15} className="shrink-0 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg motion-reduce:transition-none" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="mt-16" aria-labelledby="samples">
+        <SectionHead id="samples" title="Sample lessons" hint="These play right away, with no API key" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {SAMPLE_CARDS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => void openSample(s.id)}
+              className="lift group flex flex-col overflow-hidden rounded-xl border border-line bg-surface text-left hover:border-fg/20"
+            >
+              <BoardThumb latex={s.formula} />
+              <span className="flex flex-1 flex-col p-4">
+                <span className="text-[12px] text-subtle">
+                  {s.subject} · {s.parts} parts
+                </span>
+                <span className="mt-1 text-[16px] font-medium leading-snug tracking-[-0.01em]">{s.title}</span>
+                <span className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted">{s.summary}</span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13px] font-medium text-accent">
+                  Play lesson <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                </span>
+              </span>
             </button>
           ))}
         </div>
+      </section>
 
-        {/* samples */}
-        <section className="mt-14">
-          <SectionTitle title="Try a sample lesson" hint="Works instantly, no API key needed" />
-          <div className="grid gap-3 sm:grid-cols-3">
-            {SAMPLE_CARDS.map((s) => (
-              <button
-                key={s.id}
-                onClick={() => void openSample(s.id)}
-                className="group rounded-2xl border border-line bg-surface p-4 text-left transition hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface-2"
-              >
-                <div className="mb-3 flex items-center justify-between">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent/15 text-accent-strong">{SAMPLE_ICON[s.subject] ?? <BookOpen size={18} />}</span>
-                  <span className="text-[11px] uppercase tracking-wider text-subtle">{s.subject}</span>
-                </div>
-                <div className="font-semibold leading-snug">{s.title}</div>
-                <div className="mt-1 line-clamp-2 text-[13px] text-muted">{s.summary}</div>
-                <div className="mt-3 inline-flex items-center gap-1 text-[13px] text-accent-strong opacity-80 group-hover:opacity-100">
-                  Start lesson <ArrowRight size={14} />
-                </div>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {!!lessons?.filter((l) => !l.sample).length && (
-          <section className="mt-12">
-            <SectionTitle title="Continue learning" />
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {lessons
-                .filter((l) => !l.sample)
-                .slice(0, 6)
-                .map((l) => (
-                  <Link key={l.id} href={`/learn/${l.id}`} className="rounded-xl border border-line bg-surface p-4 transition hover:border-white/20 hover:bg-surface-2">
-                    <div className="truncate font-medium">{l.title}</div>
-                    <div className="mt-1 text-[12px] text-subtle">
-                      {l.subject ? `${l.subject} · ` : ""}
-                      {timeAgo(l.updatedAt)}
-                    </div>
-                  </Link>
-                ))}
-            </div>
-          </section>
-        )}
-
-        <section className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Feature icon={<PenLine size={18} />} title="Live whiteboard" text="Equations, diagrams, graphs and flowcharts drawn in sync with the explanation." />
-          <Feature icon={<Mic size={18} />} title="Talk to your teacher" text="Interrupt by voice: ask why, ask for simpler, ask for another example." />
-          <Feature icon={<NotebookPen size={18} />} title="Exam-ready notes" text="Definitions, derivations, worked examples and 2/5/10/15-mark answers." />
-          <Feature icon={<MessageSquare size={18} />} title="Practice" text="MCQs, numericals and short answers with step-by-step solutions." />
-        </section>
-      </div>
+      <section className="mt-16 border-t border-line pt-10" aria-labelledby="how">
+        <h2 id="how" className="text-[20px] font-medium tracking-[-0.02em]">
+          How a lesson runs
+        </h2>
+        <ol className="mt-6 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((step, i) => (
+            <li key={step.title}>
+              <span className="font-mono text-[12px] text-accent">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-2 text-[15px] font-medium tracking-[-0.01em]">{step.title}</h3>
+              <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }
 
-function OptionRow({ label, children }: { label: string; children: React.ReactNode }) {
+const STEPS = [
+  { title: "You pick the topic", text: "Type it, or attach a syllabus, PDF or slides and it teaches from those." },
+  { title: "It teaches on the board", text: "Each equation, graph and diagram is written as the teacher says it." },
+  { title: "You interrupt", text: "Ask by voice or text: why, simpler, another example. It answers, then carries on." },
+  { title: "You revise", text: "Exam notes with 2, 5, 10 and 15-mark answers, and practice questions with worked solutions." },
+];
+
+/** A small piece of the real board: the sample's key equation in chalk, rendered by the same KaTeX path. */
+function BoardThumb({ latex }: { latex?: string }) {
+  const html = useMemo(() => (latex ? renderLatex(latex, true) : ""), [latex]);
+  const long = (latex?.length ?? 0) > 40;
+  // Sized against the card's own width (container units), so a long reaction still fits a narrow card.
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="w-16 text-[12px] font-medium uppercase tracking-wider text-subtle">{label}</span>
-      {children}
-    </div>
+    <span className="zoom-in-frame on-board board-surface block h-[148px] border-b border-line [container-type:inline-size]">
+      <span className="board-page grid h-full place-items-center overflow-hidden px-3">
+        {html ? (
+          <span className="b-math boxed !overflow-hidden" style={{ fontSize: long ? "clamp(8px, 3.7cqw, 13px)" : "clamp(18px, 8cqw, 26px)" }}>
+            <span className="math-inner" style={long ? { padding: "6px 10px" } : undefined} dangerouslySetInnerHTML={{ __html: html }} />
+          </span>
+        ) : null}
+      </span>
+    </span>
   );
 }
 
-function SectionTitle({ title, hint }: { title: string; hint?: string }) {
+function Setting({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {hint && <span className="text-[12px] text-subtle">{hint}</span>}
-    </div>
+    <>
+      <span className="text-[13px] text-muted">{label}</span>
+      <div className="-mt-1.5 min-w-0 sm:mt-0">{children}</div>
+    </>
   );
 }
 
-function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+function SectionHead({ id, title, hint }: { id: string; title: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-line bg-surface/60 p-4">
-      <div className="mb-2 text-accent-2">{icon}</div>
-      <div className="text-sm font-semibold">{title}</div>
-      <div className="mt-1 text-[13px] leading-relaxed text-muted">{text}</div>
+    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h2 id={id} className="text-[20px] font-medium tracking-[-0.02em]">
+        {title}
+      </h2>
+      {hint && <p className="text-[13px] text-subtle">{hint}</p>}
     </div>
   );
 }

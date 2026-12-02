@@ -448,11 +448,28 @@ const photosynthesis: SampleDef = {
 
 export const SAMPLES = [pythagoras, newton, photosynthesis];
 
+/** The lesson's key equation as it appears on its board: the boxed one, else the first. */
+function keyFormula(def: SampleDef): string | undefined {
+  const found: { latex: string; boxed: boolean }[] = [];
+  const walk = (v: unknown) => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      if (o.type === "math" && typeof o.latex === "string") found.push({ latex: o.latex, boxed: o.boxed === true });
+      Object.values(o).forEach(walk);
+    }
+  };
+  walk(def.sections);
+  return (found.find((f) => f.boxed) ?? found[0])?.latex;
+}
+
 export const SAMPLE_CARDS = SAMPLES.map((s) => ({
   id: s.id,
   title: s.outline.title,
   subject: s.outline.subject,
   summary: s.outline.summary,
+  parts: s.outline.sections.length,
+  formula: keyFormula(s),
 }));
 
 export function buildSampleLesson(id: string): Lesson | null {

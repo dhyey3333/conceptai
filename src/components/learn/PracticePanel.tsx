@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CircleX, RotateCcw, Sparkles } from "lucide-react";
+import { Check, CircleX, ListChecks, RotateCcw } from "lucide-react";
 import type { LessonSession, SessionState } from "@/lib/lesson/session";
 import type { McqQuestion, NumericalQuestion, ShortQuestion } from "@/lib/quiz/schema";
 import { richHtml } from "@/lib/math/render";
@@ -20,10 +20,10 @@ export function PracticePanel({ s, session, canAsk }: { s: SessionState; session
   if (!quiz) {
     return (
       <div className="flex flex-col items-center px-4 py-10 text-center">
-        <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-accent/15 text-accent-strong">
-          <Sparkles size={22} />
+        <div className="mb-3 grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface-2 text-accent">
+          <ListChecks size={20} />
         </div>
-        <div className="font-semibold">Practice what you learned</div>
+        <div className="font-medium">Practice what you learned</div>
         <p className="mt-1 max-w-xs text-[13px] text-muted">MCQs, numerical problems and short-answer questions with step-by-step solutions, made from this lesson.</p>
         <Button className="mt-4" variant="primary" loading={s.quizLoading} disabled={!canAsk || !s.lesson.outline} onClick={() => void session.generateQuiz()}>
           Generate practice questions
@@ -84,7 +84,7 @@ export function PracticePanel({ s, session, canAsk }: { s: SessionState; session
 function Card({ n, kind, children }: { n: number; kind: string; children: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-line bg-surface-2 p-3.5">
-      <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-subtle">
+      <div className="mb-2 text-[12px] font-medium text-subtle">
         Q{n} · {kind}
       </div>
       {children}
@@ -111,7 +111,7 @@ function Mcq({ q, n, onAnswer }: { q: McqQuestion; n: number; onAnswer: (ok: boo
               }}
               className={cn(
                 "flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-[13px] transition",
-                !show && "border-line-strong hover:border-accent/50 hover:bg-white/[0.03]",
+                !show && "border-line-strong hover:border-accent/50 hover:bg-fg/[0.03]",
                 show && isAnswer && "border-ok/50 bg-ok/10",
                 show && picked === i && !isAnswer && "border-danger/50 bg-danger/10",
                 show && picked !== i && !isAnswer && "border-line opacity-60",
@@ -126,7 +126,7 @@ function Mcq({ q, n, onAnswer }: { q: McqQuestion; n: number; onAnswer: (ok: boo
         })}
       </div>
       {picked !== null && (
-        <div className="mt-3 rounded-lg bg-black/20 p-2.5 text-[13px] leading-relaxed text-fg/90">
+        <div className="mt-3 rounded-lg bg-fg/[0.05] p-2.5 text-[13px] leading-relaxed text-fg/90">
           <b className={picked === q.answer ? "text-ok" : "text-danger"}>{picked === q.answer ? "Correct. " : "Not quite. "}</b>
           <Rich text={q.explanation} />
         </div>
@@ -175,7 +175,7 @@ function Numerical({ q, n, onAnswer }: { q: NumericalQuestion; n: number; onAnsw
         {showSteps ? "Hide solution" : "Show step-by-step solution"}
       </button>
       {showSteps && (
-        <ol className="mt-2 list-decimal space-y-1 rounded-lg bg-black/20 py-2.5 pl-7 pr-3 text-[13px] leading-relaxed">
+        <ol className="mt-2 list-decimal space-y-1 rounded-lg bg-fg/[0.05] py-2.5 pl-7 pr-3 text-[13px] leading-relaxed">
           {q.solution.map((st, i) => (
             <li key={i}>
               <Rich text={st} />
@@ -198,7 +198,7 @@ function Short({ q, n }: { q: ShortQuestion; n: number }) {
       <button onClick={() => setOpen((v) => !v)} className="mt-2 text-[12px] text-accent-strong hover:underline">
         {open ? "Hide model answer" : "Show model answer"}
       </button>
-      {open && <Rich text={q.answer} className="mt-2 block rounded-lg bg-black/20 p-2.5 text-[13px] leading-relaxed" />}
+      {open && <Rich text={q.answer} className="mt-2 block rounded-lg bg-fg/[0.05] p-2.5 text-[13px] leading-relaxed" />}
     </Card>
   );
 }

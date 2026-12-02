@@ -1,25 +1,52 @@
 @import "tailwindcss";
 
+/*
+ * The desk: a cool grey ground, white sheets on it, black ink and one cobalt
+ * accent (the blue pen students write exam answers with). The chalkboard is
+ * the one dark object on the desk; inside it, .on-board swaps these tokens
+ * for chalk colours, so shared components read correctly on either.
+ */
 @theme {
-  --color-bg: #07090e;
-  --color-surface: #0c1017;
-  --color-surface-2: #11161f;
-  --color-surface-3: #171e2a;
-  --color-line: rgb(255 255 255 / 0.07);
-  --color-line-strong: rgb(255 255 255 / 0.13);
-  --color-fg: #e9ecf3;
-  --color-muted: #8d96a9;
-  --color-subtle: #5e677a;
-  --color-accent: #8b7bff;
-  --color-accent-strong: #a597ff;
-  --color-accent-2: #2dd4bf;
-  --color-warn: #fbbf24;
-  --color-danger: #f87171;
-  --color-ok: #4ade80;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-bg: #eef0f3;
+  --color-surface: #ffffff;
+  --color-surface-2: #f5f6f8;
+  --color-surface-3: #e2e5ea;
+  --color-line: rgb(11 12 14 / 0.09);
+  --color-line-strong: rgb(11 12 14 / 0.16);
+  --color-fg: #0b0c0e;
+  --color-muted: #5d6470;
+  --color-subtle: #646b77;
+  --color-accent: #1f2de6;
+  --color-accent-strong: #1a24c0;
+  --color-accent-2: #0d6e4a;
+  --color-warn: #a15c07;
+  --color-danger: #c0262d;
+  --color-ok: #157347;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code", Consolas, monospace;
   --font-hand: var(--font-kalam), "Segoe Print", "Comic Sans MS", cursive;
   --animate-fade-in: fade-in 0.35s ease-out both;
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+}
+
+/* Chalk tokens for everything drawn on or over the board. */
+.on-board {
+  --color-bg: #0f1519;
+  --color-surface: #161e24;
+  --color-surface-2: #1b242b;
+  --color-surface-3: #232d35;
+  --color-line: rgb(244 242 234 / 0.09);
+  --color-line-strong: rgb(244 242 234 / 0.17);
+  --color-fg: #f4f2ea;
+  --color-muted: #a3acbb;
+  --color-subtle: #8a93a0;
+  --color-accent-strong: #74b9ff;
+  --color-accent-2: #7ee2a8;
+  --color-warn: #ffd166;
+  --color-danger: #ff8080;
+  --color-ok: #7ee2a8;
+  color: var(--color-fg);
+  color-scheme: dark;
 }
 
 @keyframes fade-in {
@@ -32,7 +59,7 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   /* Chalk ink on the board */
   --ink-white: #f4f2ea;
   --ink-yellow: #ffd166;
@@ -59,18 +86,70 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+  scrollbar-color: rgb(11 12 14 / 0.18) transparent;
+}
+.on-board,
+.on-board * {
+  scrollbar-color: rgb(244 242 234 / 0.16) transparent;
 }
 
 ::selection {
-  background: rgb(139 123 255 / 0.35);
+  background: rgb(31 45 230 / 0.16);
+}
+.on-board ::selection {
+  background: rgb(116 185 255 / 0.3);
 }
 
-.text-gradient {
-  background: linear-gradient(100deg, #c4b8ff 0%, #8b7bff 40%, #2dd4bf 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* One focus ring everywhere, shown only for the keyboard. In the base layer,
+   so a component's own focus style (e.g. the composer's border) still wins. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .on-board :focus-visible {
+    outline-color: var(--color-accent-strong);
+  }
+}
+
+/* Hover answers the pointer: a link underline draws in from the left. */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.25s ease;
+}
+.link-draw:hover {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-draw {
+    transition: none;
+  }
+  .lift,
+  .lift:hover,
+  .zoom-in-frame img,
+  .zoom-in-frame > * {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* A linked card lifts 2px; its picture zooms a little inside its frame. */
+.lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -14px rgb(11 12 14 / 0.28);
+}
+.zoom-in-frame {
+  overflow: hidden;
+}
+.zoom-in-frame > * {
+  transition: transform 0.35s ease;
+}
+.group:hover .zoom-in-frame > * {
+  transform: scale(1.025);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -184,13 +263,13 @@ body {
 }
 .tone-tip .b-tag { color: var(--ink-yellow); }
 .tone-question {
-  background: linear-gradient(135deg, rgb(139 123 255 / 0.16), rgb(45 212 191 / 0.08));
-  border: 1.5px solid rgb(139 123 255 / 0.45);
+  background: rgb(116 185 255 / 0.08);
+  border: 1.5px solid rgb(116 185 255 / 0.45);
   border-radius: 16px;
   padding: 12px 18px;
   font-size: 25px;
 }
-.tone-question .b-tag { color: #c4b8ff; }
+.tone-question .b-tag { color: var(--ink-blue); }
 
 .b-math {
   font-size: 31px;
@@ -491,7 +570,7 @@ body {
   position: absolute;
   inset: -8px -12px;
   border-radius: 14px;
-  background: rgb(139 123 255 / 0.07);
+  background: rgb(244 242 234 / 0.05);
   pointer-events: none;
 }
 .b-cell.selected::before {
@@ -499,8 +578,8 @@ body {
   position: absolute;
   inset: -8px -12px;
   border-radius: 14px;
-  border: 2px dashed rgb(165 151 255 / 0.85);
-  background: rgb(139 123 255 / 0.08);
+  border: 2px dashed rgb(116 185 255 / 0.85);
+  background: rgb(116 185 255 / 0.08);
   pointer-events: none;
 }
 
@@ -535,24 +614,25 @@ body {
 }
 .notes-doc h1 {
   font-size: 2em;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   margin: 0 0 0.6em;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
 }
 .notes-doc h2 {
   font-size: 1.42em;
-  font-weight: 750;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   margin: 1.8em 0 0.6em;
   padding-bottom: 0.3em;
   border-bottom: 2px solid #ece8df;
-  color: #2a2350;
+  color: #0b0c0e;
 }
 .notes-doc h3 {
   font-size: 1.15em;
   font-weight: 700;
   margin: 1.4em 0 0.5em;
-  color: #3b3170;
+  color: #1f2430;
 }
 .notes-doc h4 {
   font-weight: 700;
@@ -571,12 +651,12 @@ body {
 .notes-doc li { margin: 0.25em 0; }
 .notes-doc strong { color: #111827; font-weight: 700; }
 .notes-doc blockquote {
-  border-left: 4px solid #8b7bff;
-  background: #f4f2ff;
+  border-left: 4px solid #1f2de6;
+  background: #eef0fd;
   padding: 0.6em 1em;
   border-radius: 0 10px 10px 0;
   margin: 1em 0;
-  color: #312e53;
+  color: #1f2430;
 }
 .notes-doc code {
   background: #f1efe9;
@@ -614,7 +694,7 @@ body {
   overflow-y: hidden;
   padding: 0.3em 0;
 }
-.notes-doc a { color: #4f46e5; text-decoration: underline; }
+.notes-doc a { color: #1f2de6; text-decoration: underline; }
 
 @media print {
   @page { margin: 16mm; }

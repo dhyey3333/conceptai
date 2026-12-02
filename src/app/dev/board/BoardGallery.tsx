@@ -65,14 +65,14 @@ export function BoardGallery() {
 
   return (
     <div className="flex h-screen flex-col bg-bg text-fg">
-      <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-4 py-2 text-[13px]">
+      <div className="flex shrink-0 items-center gap-2 border-b border-fg/10 px-4 py-2 text-[13px]">
         <b className="mr-2">Board gallery</b>
         {Object.keys(PAGES).map((p) => (
-          <button key={p} onClick={() => (setPage(p), setRun(0))} className={p === page ? "rounded bg-white/15 px-2 py-1" : "rounded px-2 py-1 hover:bg-white/10"}>
+          <button key={p} onClick={() => (setPage(p), setRun(0))} className={p === page ? "rounded bg-fg/15 px-2 py-1" : "rounded px-2 py-1 hover:bg-fg/10"}>
             {p}
           </button>
         ))}
-        <button onClick={() => setRun((r) => r + 1)} className="ml-auto rounded bg-white/10 px-2 py-1 hover:bg-white/15">
+        <button onClick={() => setRun((r) => r + 1)} className="ml-auto rounded bg-fg/10 px-2 py-1 hover:bg-fg/15">
           Replay drawing
         </button>
         {dropped > 0 && <span className="text-red-400">{dropped} item(s) failed validation</span>}

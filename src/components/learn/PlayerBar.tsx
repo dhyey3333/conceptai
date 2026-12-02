@@ -1,6 +1,6 @@
 "use client";
 
-import { Captions, Lightbulb, Mic, MicOff, Pause, Play, Repeat, SkipBack, SkipForward, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Captions, Lightbulb, Mic, MicOff, Pause, Play, Repeat, Shapes, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 import type { LessonSession, SessionState } from "@/lib/lesson/session";
 import { updateSettings, useSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -31,10 +31,10 @@ export function PlayerBar({
   const progress = total ? Math.min(1, (s.index + (s.beatStarted ? 0.5 : 0)) / total) : 0;
 
   return (
-    <div className="no-print rounded-2xl border border-line bg-surface px-3 py-2.5">
+    <div className="no-print rounded-xl border border-line bg-surface px-3 py-2.5">
       {/* progress */}
       <div
-        className="group relative mb-2.5 h-1.5 cursor-pointer rounded-full bg-white/10"
+        className="group relative mb-2.5 h-1.5 cursor-pointer rounded-full bg-fg/10"
         role="slider"
         aria-label="Lesson progress"
         aria-valuemin={0}
@@ -47,9 +47,9 @@ export function PlayerBar({
           session.seek(Math.floor(((e.clientX - r.left) / r.width) * total));
         }}
       >
-        <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-accent to-accent-2 transition-[width] duration-500" style={{ width: `${progress * 100}%` }} />
+        <div className="absolute inset-y-0 left-0 rounded-full bg-accent transition-[width] duration-500" style={{ width: `${progress * 100}%` }} />
         {marks.map((m) => (
-          <span key={m.i} title={m.title} className="absolute top-1/2 h-3 w-[3px] -translate-y-1/2 rounded bg-white/35" style={{ left: `${(m.at / total) * 100}%` }} />
+          <span key={m.i} title={m.title} className="absolute top-1/2 h-3 w-[3px] -translate-y-1/2 rounded bg-fg/35" style={{ left: `${(m.at / total) * 100}%` }} />
         ))}
       </div>
 
@@ -62,7 +62,7 @@ export function PlayerBar({
           aria-label={playing || buffering ? "Pause (Space)" : "Play (Space)"}
           title={playing || buffering ? "Pause (Space)" : "Play (Space)"}
           disabled={!total && !buffering && s.phase !== "idle"}
-          className="grid h-11 w-11 place-items-center rounded-full bg-gradient-to-b from-accent-strong to-accent text-white shadow-[0_6px_20px_-6px_rgb(139_123_255/0.8)] transition hover:brightness-110 disabled:opacity-40"
+          className="grid h-11 w-11 place-items-center rounded-full bg-accent text-white transition hover:bg-accent-strong active:scale-95 disabled:opacity-40 motion-reduce:transform-none"
         >
           {buffering ? <Spinner size={18} className="text-white" /> : playing ? <Pause size={19} /> : <Play size={19} className="translate-x-[1px]" />}
         </button>
@@ -110,7 +110,7 @@ export function PlayerBar({
           <button
             onClick={() => void session.ask("", "simpler", { onBoard: true })}
             disabled={!canAsk || s.asking}
-            className="hidden h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-[13px] text-muted transition hover:border-white/25 hover:text-fg disabled:opacity-40 md:inline-flex"
+            className="hidden h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-[13px] text-muted transition hover:border-fg/25 hover:text-fg disabled:opacity-40 md:inline-flex"
             title="Ask the teacher to re-explain this part more simply"
           >
             <Lightbulb size={15} /> Simpler
@@ -118,18 +118,18 @@ export function PlayerBar({
           <button
             onClick={() => void session.ask("", "example", { onBoard: true })}
             disabled={!canAsk || s.asking}
-            className="hidden h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-[13px] text-muted transition hover:border-white/25 hover:text-fg disabled:opacity-40 md:inline-flex"
+            className="hidden h-9 items-center gap-1.5 rounded-lg border border-line-strong px-3 text-[13px] text-muted transition hover:border-fg/25 hover:text-fg disabled:opacity-40 md:inline-flex"
             title="Ask for another worked example"
           >
-            <Sparkles size={15} /> Example
+            <Shapes size={15} /> Example
           </button>
           <button
             onClick={onMic}
             className={cn(
               "inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition",
               s.mic === "listening"
-                ? "bg-danger text-white shadow-[0_0_0_6px_rgb(248_113_113/0.2)]"
-                : "bg-white/[0.08] text-fg hover:bg-white/[0.13]",
+                ? "bg-danger text-white shadow-[0_0_0_5px_rgb(192_38_45/0.15)]"
+                : "bg-fg text-surface hover:bg-fg/85",
             )}
             title="Interrupt and ask by voice (M)"
           >
@@ -165,7 +165,7 @@ function IconBtn({
       className={cn(
         "grid h-9 w-9 place-items-center rounded-lg transition disabled:opacity-35",
         active ? "text-fg" : "text-muted",
-        "hover:bg-white/[0.07] hover:text-fg",
+        "hover:bg-fg/[0.07] hover:text-fg",
       )}
     >
       {children}
